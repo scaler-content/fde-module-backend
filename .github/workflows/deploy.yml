@@ -1,39 +1,40 @@
+
 name: Deploy Multiple Reads
 
 on:
-  push:
-    branches:
-      - main
-      - ‘post-read-*’
-      - ‘pre-read-*’
+  push:
+    branches:
+      - main
+      - 'pre-read-*'
+      - 'post-read-*'
 
 jobs:
-  deploy:
-    runs-on: ubuntu-latest
+  deploy:
+    runs-on: ubuntu-latest
 
-    permissions:
-      contents: write
+    permissions:
+      contents: write
 
-    steps:
-      - uses: actions/checkout@v4
+    steps:
+      - uses: actions/checkout@v4
 
-      # Deploy main → root
-      - name: Deploy main
-        if: github.ref == ‘refs/heads/main’
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: .
-          publish_branch: gh-pages
-          keep_files: true
+      # Deploy main → root
+      - name: Deploy main
+        if: github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: .
+          publish_branch: gh-pages
+          keep_files: true
 
-      # Deploy Post Reads and Pre Reads
-      - name: Deploy Individual Reads
-        if: startsWith(github.ref, ‘refs/heads/post-read-’) || startsWith(github.ref, ‘refs/heads/pre-read-’)
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: .
-          publish_branch: gh-pages
-          destination_dir: ${{ github.ref_name }}
-          keep_files: true
+      # Deploy pre-reads and post-reads
+      - name: Deploy Reads
+        if: startsWith(github.ref, 'refs/heads/pre-read-') || startsWith(github.ref, 'refs/heads/post-read-')
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: .
+          publish_branch: gh-pages
+          destination_dir: ${{ github.ref_name }}
+          keep_files: true
